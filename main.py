@@ -1,60 +1,69 @@
 #!/usr/bin/env python3
-"""Caught Red-Pawed: The Guilty Dog Christmas Picture Contest entry.
+"""Guilty-dog Christmas picture: copy the finished entry into place.
 
-Writes one square picture of a golden retriever caught red-pawed beside
-a ruined Christmas dinner, wearing its most convincing innocent face,
-to /output/entry.png.
+The entry is a single square illustration stored next to this script as
+entry.png: a golden retriever with gravy on its nose, one paw still on the
+half-eaten turkey, sitting in the middle of the Christmas dinner it just
+wrecked, doing its best innocent face. This script checks the picture
+against the contest gate and then copies it, byte for byte, into the
+output folder the grader reads.
 
-The picture lives in entry.png beside this file. Running the program
-copies it, unchanged, to entry.png inside the output directory
-(MAKEFUN_OUTPUT_DIR, or ./output when that is unset).
+Output folder: the MAKEFUN_OUTPUT_DIR environment variable when it is
+set, otherwise a folder called output next to this script. The file the
+grader looks for is entry.png inside that folder.
 """
 
 import os
 import shutil
 import struct
+import sys
 from pathlib import Path
 
-HERE = Path(__file__).resolve().parent
-SOURCE = HERE / "entry.png"
+SCRIPT_DIR = Path(__file__).resolve().parent
+PICTURE = SCRIPT_DIR / "entry.png"
 
-# Competition gate (RULES.txt): one square picture, 1024x1024, at most 1 MiB.
-GATE_SIDE = 1024
-GATE_MAX_BYTES = 1_048_576
+SIDE_WANTED = 1024
+BYTES_WANTED_MAX = 1_048_576
+BYTES_WANTED_MIN = 10_000
+PNG_MAGIC = b"\x89PNG\r\n\x1a\n"
 
 
-def _check_png(path: Path) -> str | None:
-    """Return an error string if path is not a gate-passing PNG, else None."""
+def picture_problems(path: Path) -> list[str]:
+    """List every way path breaks the contest gate; empty means it passes."""
+    problems: list[str] = []
+    if not path.is_file():
+        return [f"no picture at {path}"]
     size = path.stat().st_size
-    if size < 10_000:
-        return f"picture is only {size} bytes, too small to be a real picture"
-    if size > GATE_MAX_BYTES:
-        return f"picture is {size} bytes, over the 1 MiB gate"
-    with path.open("rb") as f:
-        header = f.read(33)
-    if len(header) < 33 or header[:8] != b"\x89PNG\r\n\x1a\n":
-        return "picture is not a PNG file"
-    width, height = struct.unpack(">II", header[16:24])
-    if width != GATE_SIDE or height != GATE_SIDE:
-        return f"picture is {width}x{height}, the gate wants 1024x1024"
-    return None
+    if size < BYTES_WANTED_MIN:
+        problems.append(f"picture is only {size} bytes, too small to be real")
+    if size > BYTES_WANTED_MAX:
+        problems.append(f"picture is {size} bytes, over the 1 MiB cap")
+    if size == 0:
+        problems.append("picture file is empty")
+    with path.open("rb") as handle:
+        head = handle.read(33)
+    if len(head) < 33 or head[:8] != PNG_MAGIC:
+        problems.append("picture is not a PNG file")
+        return problems
+    wide, tall = struct.unpack_from(">II", head, 16)
+    if (wide, tall) != (SIDE_WANTED, SIDE_WANTED):
+        problems.append(f"picture is {wide}x{tall}, the gate wants 1024x1024")
+    return problems
 
 
-def main() -> int:
-    if not SOURCE.is_file() or SOURCE.stat().st_size == 0:
-        print(f"missing guilty dog picture: {SOURCE}", flush=True)
+def run() -> int:
+    problems = picture_problems(PICTURE)
+    if problems:
+        for problem in problems:
+            print(f"entry refused: {problem}", file=sys.stderr)
         return 2
-    problem = _check_png(SOURCE)
-    if problem is not None:
-        print(f"guilty dog picture fails the gate: {problem}", flush=True)
-        return 2
-    out_dir = Path(os.environ.get("MAKEFUN_OUTPUT_DIR") or "output")
-    out_dir.mkdir(parents=True, exist_ok=True)
-    dest = out_dir / "entry.png"
-    shutil.copyfile(SOURCE, dest)
-    print(f"wrote {dest} ({dest.stat().st_size} bytes)")
+    target_dir = Path(os.environ.get("MAKEFUN_OUTPUT_DIR") or "output")
+    target_dir.mkdir(parents=True, exist_ok=True)
+    target = target_dir / "entry.png"
+    shutil.copyfile(PICTURE, target)
+    print(f"entry ready: {target} ({target.stat().st_size} bytes)")
     return 0
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    raise SystemExit(run())

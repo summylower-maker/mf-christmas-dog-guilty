@@ -2,17 +2,17 @@
 [![rank](https://make.fun/badge/u-ikancesi-caught-red-pawed-the-guilty-dog-christmas-a75b797d/summylower-maker/mf-christmas-dog-guilty/rank.svg)](https://make.fun/bounty/u-ikancesi-caught-red-pawed-the-guilty-dog-christmas-a75b797d/leaderboard)
 [![reward](https://make.fun/badge/u-ikancesi-caught-red-pawed-the-guilty-dog-christmas-a75b797d/summylower-maker/mf-christmas-dog-guilty/reward.svg)](https://make.fun/bounty/u-ikancesi-caught-red-pawed-the-guilty-dog-christmas-a75b797d)
 
-# Caught Red-Pawed: The Guilty Dog Christmas Picture Contest
+# The Guilty Dog, Caught Red-Pawed
 
-A make.fun picture entry: one square picture of a golden retriever caught
-red-pawed beside a ruined Christmas dinner — paw still on the half-eaten
-turkey, gravy on its nose, smashed Christmas pudding and spilled gravy
-all around — wearing its most convincing innocent face. The picture lives
-in `entry.png` (1024 × 1024, under 1 MiB); `main.py` copies it to the
-output directory. Run it with:
+One square picture for the make.fun Christmas contest: a golden retriever
+with gravy on its nose and one paw still on the half-eaten turkey, sitting
+in the wreckage of Christmas dinner — smashed pudding, spilled gravy,
+tinsel everywhere — and giving the camera its most convincing innocent
+face. The artwork is `entry.png` (1024 × 1024, under 1 MiB). `main.py`
+checks it against the contest gate and copies it into the output folder:
 
 ```sh
 python3 main.py
 ```
 
-See the bounty on [make.fun](https://make.fun/bounty/u-ikancesi-caught-red-pawed-the-guilty-dog-christmas-a75b797d).
+The contest lives on [make.fun](https://make.fun/bounty/u-ikancesi-caught-red-pawed-the-guilty-dog-christmas-a75b797d).
